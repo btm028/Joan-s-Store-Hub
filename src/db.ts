@@ -1,0 +1,27 @@
+import Dexie, { type Table } from 'dexie';
+export type Role = 'admin'|'cashier';
+export type PaymentStatus = 'pending_verification'|'verified'|'archived';
+export type PaymentAuditEvent = {action:'recorded'|'verified'|'archived'|'restored';actor:string;createdAt:string;reason?:string};
+export type Product = {id:string;name:string;category:string;barcode:string;cost:number;price:number;stock:number;reorder:number;image?:string;active:boolean;updatedAt:string};
+export type SaleItem = {productId:string;name:string;barcode:string;qty:number;unitPrice:number;unitCost:number;lineTotal:number};
+export type Sale = {id:string;receipt:string;items:SaleItem[];subtotal:number;total:number;paid:number;change:number;payments:{method:string;amount:number}[];customerId?:string;customerName?:string;credit:number;status:'completed'|'voided';cashier:string;createdAt:string;syncStatus:'pending'|'local'};
+export type Movement = {id:string;productId:string;productName:string;type:'stock-in'|'stock-out'|'adjustment'|'sale'|'void';qty:number;before:number;after:number;note:string;actor:string;createdAt:string};
+export type Customer = {id:string;code?:string;name:string;phone:string;addressNotes?:string;active?:boolean;createdAt:string};
+export type CreditEntry = {id:string;reference?:string;customerId:string;customerName:string;saleId?:string;type:'charge'|'payment'|'reversal';amount:number;method?:string;note:string;actor?:string;createdAt:string;paymentStatus?:PaymentStatus;paymentReference?:string;cashReceived?:boolean;proofFile?:{name:string;type:string;data:Blob};verifiedBy?:string;verifiedAt?:string;archivedFromStatus?:'pending_verification'|'verified';archivedBy?:string;archivedAt?:string;archiveReason?:string;restoredBy?:string;restoredAt?:string;auditTrail?:PaymentAuditEvent[]};
+export type Expense = {id:string;category:string;description:string;amount:number;createdAt:string;actor:string};
+export type Activity = {id:string;actor:string;action:string;details:string;createdAt:string};
+class StoreDB extends Dexie {
+ products!:Table<Product>; sales!:Table<Sale>; movements!:Table<Movement>; customers!:Table<Customer>; credits!:Table<CreditEntry>; expenses!:Table<Expense>; activities!:Table<Activity>;
+ constructor(){super('joans-store-local');this.version(1).stores({products:'id,name,barcode,category,active',sales:'id,receipt,createdAt,status,syncStatus',movements:'id,productId,createdAt,type',customers:'id,name',credits:'id,customerId,createdAt,type',expenses:'id,category,createdAt',activities:'id,actor,createdAt'});this.version(2).stores({products:'id,name,barcode,category,active',sales:'id,receipt,createdAt,status,syncStatus,customerId',movements:'id,productId,createdAt,type',customers:'id,code,name,phone,active',credits:'id,reference,customerId,createdAt,type,saleId',expenses:'id,category,createdAt',activities:'id,actor,createdAt'});this.version(3).stores({products:'id,name,barcode,category,active',sales:'id,receipt,createdAt,status,syncStatus,customerId',movements:'id,productId,createdAt,type',customers:'id,code,name,phone,active',credits:'id,reference,customerId,createdAt,type,saleId,paymentStatus',expenses:'id,category,createdAt',activities:'id,actor,createdAt'}).upgrade(tx=>tx.table('credits').toCollection().modify(entry=>{if(entry.type==='payment'&&!entry.paymentStatus)entry.paymentStatus='verified';}));}
+}
+export const db = new StoreDB();
+export const uid=()=>crypto.randomUUID();
+export const now=()=>new Date().toISOString();
+export const money=(n:number)=>new Intl.NumberFormat('en-PH',{style:'currency',currency:'PHP'}).format(n||0);
+export const isVerifiedPayment=(entry:CreditEntry)=>entry.type==='payment'&&(entry.paymentStatus==='verified'||entry.paymentStatus===undefined);
+export const creditBalance=(entries:CreditEntry[])=>entries.reduce((balance,entry)=>balance+(entry.type==='charge'?entry.amount:entry.type==='reversal'?-entry.amount:isVerifiedPayment(entry)?-entry.amount:0),0);
+export const pendingPaymentTotal=(entries:CreditEntry[])=>entries.reduce((total,entry)=>total+(entry.type==='payment'&&entry.paymentStatus==='pending_verification'?entry.amount:0),0);
+export const creditStatus=(entries:CreditEntry[])=>{if(entries.some(entry=>entry.type==='payment'&&entry.paymentStatus==='pending_verification'))return 'Pending Verification';const balance=creditBalance(entries);if(balance<=0)return 'Paid';return entries.some(isVerifiedPayment)?'Partially Paid':'Unpaid';};
+export const transactionRef=(prefix:string)=>`${prefix}-${new Date().toISOString().slice(0,10).replaceAll('-','')}-${uid().slice(0,8).toUpperCase()}`;
+export async function log(actor:string,action:string,details:string){await db.activities.add({id:uid(),actor,action,details,createdAt:now()});}
+export async function seed(){const seedRows:[string,string,string,number,number,number,number][]=[['Lucky Me Pancit Canton','Noodles','4800012345678',12,16,24,5],['Argentina Corned Beef','Canned Goods','4800023456789',28,35,12,4],['Coca-Cola mismo','Beverages','4800034567890',12,18,18,6],['Surf Powder Sachet','Laundry','4800045678901',5,7,30,8],['SkyFlakes','Biscuits','4800056789012',6,8,20,5],['Nescafe Classic Sachet','Coffee','4800067890123',4,6,40,10]];const samples:Product[]=seedRows.map(([name,category,barcode,cost,price,stock,reorder])=>({id:uid(),name,category,barcode,cost,price,stock,reorder,active:true,updatedAt:now()}));await db.transaction('rw',db.products,async()=>{if(await db.products.count())return;await db.products.bulkAdd(samples);});}

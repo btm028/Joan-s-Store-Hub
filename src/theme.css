@@ -1,0 +1,112 @@
+.app-shell{position:relative;padding-top:42px}
+.app-shell::before{content:"";position:absolute;z-index:2;top:0;left:0;right:0;height:30px;background:repeating-linear-gradient(90deg,#315d48 0 30px,#fff 30px 60px);border-bottom:3px solid #254b39;box-shadow:0 2px 5px #17231c20}
+.app-shell::after{content:"";position:absolute;z-index:2;top:28px;left:0;right:0;height:14px;background:radial-gradient(15px 11px at 15px 0,#315d48 98%,transparent 100%) 0 0/60px 14px repeat-x,radial-gradient(15px 11px at 15px 0,#fff 98%,transparent 100%) 30px 0/60px 14px repeat-x;filter:drop-shadow(0 2px 1px #17231c30);pointer-events:none}
+.brand-logo{display:block;object-fit:cover;background:#fff}
+.login-logo{width:180px;height:118px;object-position:center 50%;border-radius:10px;margin:0 auto 12px}
+.sidebar-logo{width:52px;height:52px;flex-shrink:0;object-position:center 50%;border-radius:8px}
+.login-help{margin:16px 0 0!important;text-align:center}
+.settings-card{min-width:0;padding:16px;border:1px solid #e8eee5;border-radius:12px;background:#fbfcf9}
+.settings-card h3{margin-bottom:12px}
+.settings-card p{margin:7px 0;font-size:12px}
+.settings-card .role-pill{display:inline-block;margin-top:8px}
+.pos-products .product-grid{grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:13px}
+.pos-product{padding:0 0 12px;overflow:hidden;border-radius:13px;transition:transform .15s ease,box-shadow .15s ease}
+.pos-product:hover{transform:translateY(-2px);box-shadow:0 8px 18px #263b2b18}
+.pos-product:focus-visible{outline:3px solid #87a78e;outline-offset:2px}
+.pos-image{height:126px;margin-bottom:5px;border-radius:0;background:#f1f5ef}
+.pos-image img{width:100%;height:100%;object-fit:cover}
+.pos-image svg{width:36px;height:36px}
+.pos-product b,.pos-product span,.pos-product small{margin-left:12px;margin-right:12px}
+.pos-product b{font-size:13px}
+.pos-product span{font-size:14px}
+.theme-toggle{position:fixed;right:22px;bottom:20px;z-index:5;display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #315d48;border-radius:24px;background:#315d48;color:#fff;box-shadow:0 5px 16px #17231c35;font-size:12px;font-weight:700}
+.theme-toggle:hover{background:#254b39}
+.cash-confirm{display:flex;align-items:center;gap:8px;margin:12px 0;color:#526357;font-size:12px;font-weight:650}
+.cash-confirm input{width:auto;margin:0;accent-color:#315d48}
+:root{--store-deep:#254b39;--store-green:#315d48;--store-pink:#b05d79;--store-border:#e4ece4}
+body{background:#f4f6f1}
+.app-shell{background:radial-gradient(ellipse at 82% 0,#eaf2eb 0,transparent 34%),#f4f6f1}
+.sidebar{background:linear-gradient(180deg,#fff 0%,#f8fbf8 100%);box-shadow:8px 0 24px #214c3508}
+.main{background:transparent}
+.topbar{padding:0 0 17px;border-bottom:1px solid #e2eae2}
+.topbar h2{font-weight:760}
+.panel,.stat-card,.quick-action,.settings-card{transition:transform .2s ease,border-color .2s ease,box-shadow .2s ease}
+.panel{border-color:var(--store-border);box-shadow:0 5px 18px #1e392712;background:linear-gradient(145deg,#fff 0%,#fcfdfb 100%)}
+.panel:hover{border-color:#d4e2d5;box-shadow:0 10px 28px #1e392718}
+.stat-card{border-color:var(--store-border);box-shadow:0 5px 17px #1e392710;background:linear-gradient(145deg,#fff 0%,#f9fcf8 100%)}
+.stat-card:hover,.quick-action:hover{transform:translateY(-2px);box-shadow:0 9px 22px #1e39271a}
+.stat-card h3{font-weight:760}
+.stat-icon.green{background:linear-gradient(145deg,#e7f2e9,#dbeadd)}
+.stat-icon.pink{background:linear-gradient(145deg,#faedf1,#f4dfe7)}
+.primary{background:linear-gradient(135deg,#376d51,#254b39);box-shadow:0 4px 12px #315d4826;transition:transform .18s ease,box-shadow .18s ease,background .18s ease}
+.primary:hover{background:linear-gradient(135deg,#315d48,#1d402f);box-shadow:0 7px 17px #315d4835;transform:translateY(-1px)}
+.outline{transition:background .18s ease,border-color .18s ease,transform .18s ease}
+.outline:hover{background:#f1f6f1;border-color:#b9cfbc;transform:translateY(-1px)}
+.search-box:focus-within{border-color:#81a889;box-shadow:0 0 0 3px #315d4818}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid #77a38266;outline-offset:2px}
+.table-wrap{border-radius:10px}
+th{position:sticky;top:0;z-index:1}
+.pos-products .panel-head{padding-bottom:4px}
+.pos-product{box-shadow:0 3px 11px #1e39270a}
+.pos-product:active{transform:scale(.985)}
+.pos-product span{color:var(--store-green)}
+.theme-toggle{transition:transform .2s ease,box-shadow .2s ease,background .2s ease}
+.theme-toggle:hover{transform:translateY(-2px);box-shadow:0 8px 20px #17231c45}
+.login-card{background:linear-gradient(145deg,#fff 0%,#fbfdfb 100%);box-shadow:0 24px 70px #26483118}
+.settings-card{box-shadow:0 3px 12px #1e392708}
+.settings-card:hover{border-color:#d1e0d2;transform:translateY(-1px)}
+.overlay{backdrop-filter:blur(5px)}
+.modal{border:1px solid #ffffffaa;box-shadow:0 25px 90px #17231c45}
+.main>.panel,.main>.stats-grid,.main>.content-grid{animation:store-enter .28s ease both}
+.stats-grid>.stat-card:nth-child(2){animation-delay:35ms}
+.stats-grid>.stat-card:nth-child(3){animation-delay:70ms}
+.stats-grid>.stat-card:nth-child(4){animation-delay:105ms}
+@keyframes store-enter{from{opacity:0;transform:translateY(7px)}to{opacity:1;transform:translateY(0)}}
+
+html.dark-theme,html.dark-theme body{background:#151b17;color:#e5ebe5;color-scheme:dark}
+html.dark-theme .app-shell{background:radial-gradient(ellipse at 82% 0,#223429 0,transparent 35%),#151b17;color:#e5ebe5}
+html.dark-theme .sidebar,html.dark-theme .panel,html.dark-theme .modal,html.dark-theme .stat-card,html.dark-theme .login-card{background:#202923;border-color:#354139;color:#e5ebe5}
+html.dark-theme .sidebar{background:linear-gradient(180deg,#202923 0%,#1b241e 100%);box-shadow:8px 0 24px #00000014}
+html.dark-theme .main{background:transparent}
+html.dark-theme .topbar{border-color:#354139}
+html.dark-theme .panel,html.dark-theme .stat-card{background:linear-gradient(145deg,#202923 0%,#1c251f 100%);box-shadow:0 7px 20px #00000020}
+html.dark-theme .panel:hover{border-color:#4b6250;box-shadow:0 11px 26px #00000030}
+html.dark-theme .stat-card:hover,html.dark-theme .quick-action:hover{box-shadow:0 9px 22px #00000035}
+html.dark-theme .topbar h2,html.dark-theme .panel h3,html.dark-theme .modal-head h3,html.dark-theme .stat-card h3,html.dark-theme td b,html.dark-theme .brand b,html.dark-theme .user-chip b{color:#e5ebe5}
+html.dark-theme .muted,html.dark-theme .stat-card small,html.dark-theme .brand small,html.dark-theme .user-chip small,html.dark-theme .nav-label,html.dark-theme .eyebrow{color:#a7b2a8}
+html.dark-theme .nav-item{color:#c0cbc1}
+html.dark-theme .nav-item:hover,html.dark-theme .nav-item.active{background:#2b3b30;color:#d4ead7}
+html.dark-theme .table-wrap th{background:#29342d;color:#b8c2b9}
+html.dark-theme td,html.dark-theme th{border-color:#354139}
+html.dark-theme td{color:#cbd4cc}
+html.dark-theme .outline,html.dark-theme .lang-btn,html.dark-theme .role-pill{background:#27332c;border-color:#455348;color:#d8e2d9}
+html.dark-theme .quick-action,html.dark-theme .pos-product,html.dark-theme .search-box{background:#242f28;border-color:#3a493e;color:#e2e9e2}
+html.dark-theme .pos-product:hover{background:#2b3a30;border-color:#66836c}
+html.dark-theme .pos-image,html.dark-theme .product-placeholder{background:#2d3931;color:#a8c2ad}
+html.dark-theme input,html.dark-theme select,html.dark-theme .field input,html.dark-theme .field select,html.dark-theme .checkout-box input,html.dark-theme .checkout-box select,html.dark-theme .login-card input{background:#18211b;border-color:#455348;color:#e5ebe5}
+html.dark-theme input::placeholder{color:#a0aba1}
+html.dark-theme .checkout-box,html.dark-theme .cart-line,html.dark-theme .low-row,html.dark-theme .user-chip{border-color:#354139}
+html.dark-theme .notice{background:#382a30;border-color:#59404b;color:#f0cbd8}
+html.dark-theme .status{background:#294333;color:#c7e4cd}
+html.dark-theme .status.voided{background:#482c35;color:#f1c4d2}
+html.dark-theme .status.pending{background:#4b3b24;color:#f4d99e}
+html.dark-theme .login-shell{background:radial-gradient(circle at 10% 10%,#28382d,transparent 38%),radial-gradient(circle at 90% 85%,#392a31,transparent 35%),#151b17}
+html.dark-theme .cash-confirm{color:#d5dfd6}
+html.dark-theme .theme-toggle{background:#dce7dc;color:#25382b;border-color:#dce7dc}
+html.dark-theme .brand-logo{background:transparent;filter:invert(1) grayscale(1) brightness(1.4);mix-blend-mode:screen}
+html.dark-theme .settings-card{background:#1b241e;border-color:#354139}
+html.dark-theme .search-box:focus-within{border-color:#81a889;box-shadow:0 0 0 3px #82ad8a24}
+html.dark-theme .outline:hover{background:#304136;border-color:#66836c}
+html.dark-theme .login-card{background:linear-gradient(145deg,#202923 0%,#1b241e 100%)}
+html.dark-theme .modal{border-color:#455348}
+
+@media(max-width:700px){
+ .pos-products .product-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .pos-image{height:110px}
+ .pos-product b,.pos-product span,.pos-product small{margin-left:9px;margin-right:9px}
+ .theme-toggle{right:12px;bottom:12px;padding:9px 11px}
+ .login-logo{width:165px;height:108px}
+ .topbar{padding-bottom:13px}
+ .panel:hover,.stat-card:hover,.settings-card:hover{transform:none}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
