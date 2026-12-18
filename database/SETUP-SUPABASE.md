@@ -17,4 +17,4 @@ values
   ('CASHIER2_AUTH_UUID', 'STORE_UUID', 'Cashier 2', 'cashier', true);
 ```
 
-Never use the demo passwords in production. Use unique strong passwords and reset them after initial provisioning.
+Use unique strong passwords for every account. The application does not store or authenticate local demo accounts; all account credentials must be managed in Supabase Authentication.

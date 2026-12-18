@@ -9,20 +9,43 @@ const supabaseUrl=import.meta.env.VITE_SUPABASE_URL as string|undefined;
 const supabaseKey=import.meta.env.VITE_SUPABASE_ANON_KEY as string|undefined;
 const cloud=supabaseUrl&&supabaseKey?createClient(supabaseUrl,supabaseKey):null;
 type User={name:string;role:Role;email:string};
-const localUsers:Record<string,{password:string;user:User}>={admin:{password:'admin123',user:{name:'Store Admin',role:'admin',email:'admin@joansstore.local'}},cashier1:{password:'cashier123',user:{name:'Cashier 1',role:'cashier',email:'cashier1@joansstore.local'}},cashier2:{password:'cashier123',user:{name:'Cashier 2',role:'cashier',email:'cashier2@joansstore.local'}}};
 const fmtDate=(s:string)=>new Date(s).toLocaleString('en-PH',{dateStyle:'medium',timeStyle:'short'});
 function App(){
  const [user,setUser]=useState<User|null>(null);const [login,setLogin]=useState('');const [password,setPassword]=useState('');const [lang,setLang]=useState<'en'|'fil'>('en');const [page,setPage]=useState('dashboard');const [theme,setTheme]=useState<'light'|'dark'>(()=>localStorage.getItem('joans-store-theme')==='dark'?'dark':'light');const [products,setProducts]=useState<Product[]>([]);const [sales,setSales]=useState<Sale[]>([]);const [customers,setCustomers]=useState<Customer[]>([]);const [credits,setCredits]=useState<CreditEntry[]>([]);const [expenses,setExpenses]=useState<Expense[]>([]);const [movements,setMovements]=useState<Movement[]>([]);const [activities,setActivities]=useState<any[]>([]);const [search,setSearch]=useState('');const [modal,setModal]=useState('');const [notice,setNotice]=useState('');const [busy,setBusy]=useState(false);
  const [form,setForm]=useState<any>({});const [cart,setCart]=useState<{product:Product;qty:number}[]>([]);const [payMethod,setPayMethod]=useState('Cash');const [payAmount,setPayAmount]=useState('');const [split,setSplit]=useState<{method:string;amount:string}[]>([{method:'Cash',amount:''},{method:'GCash',amount:''}]);const [selectedCustomerId,setSelectedCustomerId]=useState('');const [customerSearch,setCustomerSearch]=useState('');const [creditName,setCreditName]=useState('');const [creditPhone,setCreditPhone]=useState('');const [customerFilter,setCustomerFilter]=useState('all');const [productFilter,setProductFilter]=useState<'active'|'archived'|'all'>('active');const [selectedCustomerProfile,setSelectedCustomerProfile]=useState('');const [scanner,setScanner]=useState(false);const [scannerTarget,setScannerTarget]=useState<'pos'|'product'>('pos');const videoRef=useRef<HTMLVideoElement>(null);const codeReader=useRef<BrowserMultiFormatReader|null>(null);
  const t=(en:string,fil:string)=>lang==='en'?en:fil;const admin=user?.role==='admin';
  useEffect(()=>{document.documentElement.classList.toggle('dark-theme',theme==='dark');document.documentElement.style.colorScheme=theme;localStorage.setItem('joans-store-theme',theme);},[theme]);
+ useEffect(()=>{
+  if(!cloud)return;
+  let mounted=true;
+  const setSignedInUser=async(authUser:{id:string;email?:string})=>{
+   const {data:profile,error}=await cloud!.from('profiles').select('full_name,role,active').eq('id',authUser.id).single();
+   if(error)throw error;
+   if(!profile||!profile.active)throw new Error('No active store profile found. Ask the administrator to configure your account.');
+   if(mounted)setUser({name:profile.full_name,role:profile.role as Role,email:authUser.email||''});
+  };
+  void cloud.auth.getSession().then(({data,error})=>{
+   if(error)throw error;
+   if(data.session)return setSignedInUser(data.session.user);
+  }).catch(e=>{if(mounted)setNotice(e instanceof Error?e.message:'Unable to restore your Supabase session.');});
+  const {data:{subscription}}=cloud.auth.onAuthStateChange((_event,session)=>{
+   if(!session){if(mounted)setUser(null);return;}
+   void setSignedInUser(session.user).catch(e=>{
+    if(!mounted)return;
+    setUser(null);
+    setNotice(e instanceof Error?e.message:'Unable to load your Supabase account.');
+    void cloud!.auth.signOut();
+   });
+  });
+  return()=>{mounted=false;subscription.unsubscribe();};
+ },[]);
  async function refresh(){setProducts(await db.products.toArray());setSales((await db.sales.toArray()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)));setCustomers(await db.customers.toArray());setCredits((await db.credits.toArray()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)));setExpenses((await db.expenses.toArray()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)));setMovements((await db.movements.toArray()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)));setActivities((await db.activities.toArray()).sort((a,b)=>b.createdAt.localeCompare(a.createdAt)));}
  useEffect(()=>{void(async()=>{try{if(import.meta.env.DEV)await seed();await refresh();}catch(e){setNotice(e instanceof Error?`Unable to initialize store data: ${e.message}`:'Unable to initialize store data.');}})();},[]);
  useEffect(()=>{if(!scanner)return;let controls:any;const start=async()=>{try{codeReader.current=new BrowserMultiFormatReader();controls=await codeReader.current.decodeFromVideoDevice(undefined,videoRef.current!,result=>{if(result){const code=result.getText();if(scannerTarget==='product'){setForm((current:any)=>({...current,barcode:code}));setNotice('Barcode added to product.');setScanner(false);controls?.stop();return;}const p=products.find(x=>x.barcode===code);if(p){addCart(p);setNotice(`${p.name} added to cart`);setScanner(false);controls?.stop();}else{setNotice(`Barcode ${code} is not registered. Add it to the product first.`);}}});}catch(e){setNotice('Camera unavailable. Allow camera permission and use localhost or HTTPS.');setScanner(false);}};start();return()=>{controls?.stop();};},[scanner,scannerTarget,products]);
  const activeProducts=products.filter(p=>p.active);const low=activeProducts.filter(p=>p.stock<=p.reorder);const today=new Date().toDateString();const todaySales=sales.filter(s=>new Date(s.createdAt).toDateString()===today&&s.status==='completed');const grossToday=todaySales.reduce((a,s)=>a+s.total,0);const outstanding=creditBalance(credits);
  const visibleProducts=activeProducts.filter(p=>(p.name+' '+p.barcode+' '+p.category).toLowerCase().includes(search.toLowerCase()));
  const visibleProductRows=products.filter(p=>(productFilter==='all'||(productFilter==='active'?p.active:p.active===false))&&(p.name+' '+p.barcode+' '+p.category).toLowerCase().includes(search.toLowerCase()));
- async function loginNow(e:FormEvent){e.preventDefault();setBusy(true);try{if(cloud){const {data,error}=await cloud.auth.signInWithPassword({email:login,password});if(error)throw error;const {data:profile}=await cloud.from('profiles').select('full_name,role,active').eq('id',data.user.id).single();if(!profile||!profile.active)throw new Error('No active store profile found. Ask the administrator to configure your account.');const u={name:profile.full_name,role:profile.role as Role,email:data.user.email||login};setUser(u);await log(u.name,'login','Signed in');}else if(import.meta.env.DEV){const found=localUsers[login];if(!found||found.password!==password)throw new Error('Invalid username or password.');setUser(found.user);await log(found.user.name,'login','Signed in');}else{throw new Error('Authentication is not configured. Set up Supabase Authentication before production deployment.');}setPassword('');await refresh();}catch(e:any){setNotice(e.message||'Unable to sign in');}finally{setBusy(false);}}
+ async function loginNow(e:FormEvent){e.preventDefault();setBusy(true);try{if(!cloud)throw new Error('Authentication is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');const {data,error}=await cloud.auth.signInWithPassword({email:login,password});if(error)throw error;const {data:profile,error:profileError}=await cloud.from('profiles').select('full_name,role,active').eq('id',data.user.id).single();if(profileError)throw profileError;if(!profile||!profile.active){await cloud.auth.signOut();throw new Error('No active store profile found. Ask the administrator to configure your account.');}const u={name:profile.full_name,role:profile.role as Role,email:data.user.email||login};setUser(u);await log(u.name,'login','Signed in');setPassword('');await refresh();}catch(e:any){setNotice(e.message||'Unable to sign in');}finally{setBusy(false);}}
  async function logout(){if(user)await log(user.name,'logout','Signed out');if(cloud)await cloud.auth.signOut();setUser(null);setLogin('');setPassword('');setPage('dashboard');}
  async function saveProduct(){
   if(!admin)return;

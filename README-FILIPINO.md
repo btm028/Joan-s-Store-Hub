@@ -7,12 +7,10 @@
 4. Hintaying matapos ang `npm install` sa unang run.
 5. Buksan ang local address na ipapakita sa terminal (karaniwang `http://localhost:5173`).
 
-## Demo accounts
-- Admin: `admin` / `admin123`
-- Cashier 1: `cashier1` / `cashier123`
-- Cashier 2: `cashier2` / `cashier123`
-
-Demo lamang ang mga account na ito. Nasa browser lang ang data at hindi ito dapat gamitin sa totoong benta o customer records.
+## Mga account
+- Ang lahat ng account ay kailangang i-provision sa Supabase Authentication.
+- Ang matching profile ng bawat account ay kailangang ilagay sa Supabase `profiles` table.
+- Walang lokal na demo account ang app. Gamitin ang email at password na naka-set up sa Supabase.
 
 ## Mga paalala
 - Ang inventory at sales ay lokal na naka-save sa browser gamit ang IndexedDB.

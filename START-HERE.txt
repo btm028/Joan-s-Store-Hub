@@ -5,10 +5,6 @@ JOAN'S STORE — START HERE
 3) Double-click START-JOANS-STORE.bat.
 4) On the first run, wait for npm to download and install dependencies.
 5) Open the localhost URL shown in the terminal.
-6) Sign in with admin / admin123.
+6) Configure Supabase Authentication and sign in with a provisioned account.
 
-IMPORTANT: This is a LOCAL MVP/DEMO. Data is stored in the current browser only. It is not yet a live multi-device synchronized store system. Read README.md and PROJECT-STATUS.md before entering real business records.
-
-Other demo accounts:
-  cashier1 / cashier123
-  cashier2 / cashier123
+IMPORTANT: Account credentials and profiles must be stored in Supabase. The app no longer contains local demo accounts. Store records are still saved in this browser only; read README.md and PROJECT-STATUS.md before entering real business records.

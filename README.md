@@ -6,7 +6,7 @@ A responsive React + TypeScript application for a traditional sari-sari store. I
 
 This package is a **working local MVP/demo**, not yet a production multi-device store system.
 
-- Demo accounts are local and are not secure production authentication.
+- Account credentials and profiles are managed in Supabase Authentication and the `profiles` table. The app does not contain local demo accounts.
 - Operational records are stored in the current browser's IndexedDB. They persist in that browser but are not automatically shared with another laptop/phone.
 - The Supabase environment option currently enables Supabase Auth sign-in and reads `profiles`; the app's operational CRUD is still local IndexedDB. A cloud data sync engine and conflict-resolution process are not yet implemented.
 - `database/schema.sql` provides the relational schema, RLS policies, and atomic PostgreSQL RPCs for cloud checkout, credit payments, payment verification/archive/restore, and admin sale voids. The current React app still performs operational CRUD in local IndexedDB; it does not yet call these RPCs or sync operational records across devices.
