@@ -7,6 +7,10 @@ The included SQL schema is a starter. For the first cloud-auth test:
 3. Copy each Auth user's UUID.
 4. Insert a matching profile row, using the same store UUID for all three users.
 
+If your database already has the starter schema and login returns
+`Cannot coerce the result to a single JSON object`, run
+`database/FIX-PROFILE-POLICY.sql` in the Supabase SQL Editor before signing in.
+
 Example (replace every placeholder):
 
 ```sql

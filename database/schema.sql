@@ -631,7 +631,7 @@ drop policy if exists "admin read logs" on public.activity_logs;
 drop policy if exists "members write logs" on public.activity_logs;
 
 create policy "members read own store" on public.stores for select to authenticated using(id=public.current_store_id());
-create policy "members read own profiles" on public.profiles for select to authenticated using(store_id=public.current_store_id());
+create policy "members read own profiles" on public.profiles for select to authenticated using(id=auth.uid());
 create policy "admin manage profiles" on public.profiles for all to authenticated using(store_id=public.current_store_id() and public.current_role()='admin') with check(store_id=public.current_store_id() and public.current_role()='admin');
 create policy "members read categories" on public.categories for select to authenticated using(store_id=public.current_store_id());
 create policy "admin manage categories" on public.categories for all to authenticated using(store_id=public.current_store_id() and public.current_role()='admin') with check(store_id=public.current_store_id() and public.current_role()='admin');
