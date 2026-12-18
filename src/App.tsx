@@ -19,8 +19,9 @@ function App(){
   if(!cloud)return;
   let mounted=true;
   const setSignedInUser=async(authUser:{id:string;email?:string})=>{
-   const {data:profile,error}=await cloud!.from('profiles').select('full_name,role,active').eq('id',authUser.id).maybeSingle();
+   const {data:profiles,error}=await cloud!.from('profiles').select('full_name,role,active').eq('id',authUser.id).limit(1);
    if(error)throw error;
+   const profile=profiles?.[0];
    if(!profile||!profile.active)throw new Error('No active store profile found. Ask the administrator to configure your account.');
    if(mounted)setUser({name:profile.full_name,role:profile.role as Role,email:authUser.email||''});
   };
@@ -45,7 +46,7 @@ function App(){
  const activeProducts=products.filter(p=>p.active);const low=activeProducts.filter(p=>p.stock<=p.reorder);const today=new Date().toDateString();const todaySales=sales.filter(s=>new Date(s.createdAt).toDateString()===today&&s.status==='completed');const grossToday=todaySales.reduce((a,s)=>a+s.total,0);const outstanding=creditBalance(credits);
  const visibleProducts=activeProducts.filter(p=>(p.name+' '+p.barcode+' '+p.category).toLowerCase().includes(search.toLowerCase()));
  const visibleProductRows=products.filter(p=>(productFilter==='all'||(productFilter==='active'?p.active:p.active===false))&&(p.name+' '+p.barcode+' '+p.category).toLowerCase().includes(search.toLowerCase()));
- async function loginNow(e:FormEvent){e.preventDefault();setBusy(true);try{if(!cloud)throw new Error('Authentication is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');const {data,error}=await cloud.auth.signInWithPassword({email:login,password});if(error)throw error;const {data:profile,error:profileError}=await cloud.from('profiles').select('full_name,role,active').eq('id',data.user.id).maybeSingle();if(profileError)throw profileError;if(!profile||!profile.active){await cloud.auth.signOut();throw new Error('No active store profile found. Ask the administrator to configure your account.');}const u={name:profile.full_name,role:profile.role as Role,email:data.user.email||login};setUser(u);await log(u.name,'login','Signed in');setPassword('');await refresh();}catch(e:any){setNotice(e.message||'Unable to sign in');}finally{setBusy(false);}}
+ async function loginNow(e:FormEvent){e.preventDefault();setBusy(true);try{if(!cloud)throw new Error('Authentication is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY.');const {data,error}=await cloud.auth.signInWithPassword({email:login,password});if(error)throw error;const {data:profiles,error:profileError}=await cloud.from('profiles').select('full_name,role,active').eq('id',data.user.id).limit(1);if(profileError)throw profileError;const profile=profiles?.[0];if(!profile||!profile.active){await cloud.auth.signOut();throw new Error('No active store profile found. Ask the administrator to configure your account.');}const u={name:profile.full_name,role:profile.role as Role,email:data.user.email||login};setUser(u);await log(u.name,'login','Signed in');setPassword('');await refresh();}catch(e:any){setNotice(e.message||'Unable to sign in');}finally{setBusy(false);}}
  async function logout(){if(user)await log(user.name,'logout','Signed out');if(cloud)await cloud.auth.signOut();setUser(null);setLogin('');setPassword('');setPage('dashboard');}
  async function saveProduct(){
   if(!admin)return;
