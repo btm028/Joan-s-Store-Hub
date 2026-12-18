@@ -91,7 +91,7 @@ The included `.github/workflows/deploy.yml` builds and deploys the site when cod
 
 1. Push this project to a GitHub repository. Keep `.env.local` private; it is excluded by `.gitignore`.
 2. In the repository, open **Settings → Secrets and variables → Actions** and add `VITE_SUPABASE_URL` and `VITE_SUPABASE_ANON_KEY` as repository secrets.
-3. In **Settings → Pages**, set the source to **GitHub Actions**.
+3. GitHub Pages is enabled automatically by the workflow. If your repository permissions prevent the workflow from enabling it, set the source to **GitHub Actions** in **Settings → Pages**.
 4. Push to `main` or run the workflow manually from the **Actions** tab. GitHub will show the published URL in the Pages deployment environment.
 
 The workflow handles the base URL for both project pages and `username.github.io` sites. The browser app only uses the Supabase publishable/anon key; never put the service-role key in GitHub Actions or frontend code.
